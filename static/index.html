@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 智慧病人互動系統 - 專業級臨床問診模擬器</title>
+    <meta name="description" content="AI 驅動的急性闌尾炎患者模擬問診系統與 AI 臨床導師即時建議評估平台">
+    <!-- Google Fonts & Material Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <!-- Tailwind or custom styles (we use custom CSS for maximum aesthetics) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 頂部導覽列 -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="material-icons-round text-gradient-medical">local_hospital</span>
+                <h1>智慧病人互動與臨床問診系統</h1>
+            </div>
+            <div class="session-controls">
+                <div class="status-indicator disconnected" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">未開始問診</span>
+                </div>
+                <button class="btn btn-primary" id="btnStartSession">
+                    <span class="material-icons-round">play_arrow</span>開始問診
+                </button>
+                <button class="btn btn-danger hidden" id="btnEndSession">
+                    <span class="material-icons-round">assignment_turned_in</span>結束問診
+                </button>
+            </div>
+        </header>
+
+        <!-- 主體三欄式佈局 -->
+        <main class="app-main-layout">
+            <!-- 左欄：病患生理監測儀 -->
+            <section class="panel panel-left">
+                <div class="panel-header">
+                    <span class="material-icons-round">query_stats</span>
+                    <h2>病患生理監測儀</h2>
+                </div>
+                <div class="panel-content">
+                    <!-- 疼痛分數 (Radial Gauge or Visual Bar) -->
+                    <div class="monitor-card card-pain">
+                        <div class="monitor-label">疼痛指數 (Pain Score)</div>
+                        <div class="pain-bar-container">
+                            <div class="pain-bar-fill" id="painBar" style="width: 0%;"></div>
+                            <span class="pain-value" id="painValue">0 / 10</span>
+                        </div>
+                        <div class="pain-level-text" id="painLevelText">無疼痛</div>
+                    </div>
+
+                    <!-- 疼痛部位 -->
+                    <div class="monitor-card">
+                        <div class="monitor-label">疼痛部位 (Pain Location)</div>
+                        <div class="location-display" id="painLocation">-</div>
+                    </div>
+
+                    <!-- 伴隨與否定症狀 -->
+                    <div class="monitor-card">
+                        <div class="monitor-label">伴隨症狀 (Associated Symptoms)</div>
+                        <div class="symptoms-grid">
+                            <div class="symptom-badge" id="badgeFever">
+                                <span class="material-icons-round">thermostat</span>
+                                <span>發燒</span>
+                            </div>
+                            <div class="symptom-badge" id="badgeVomiting">
+                                <span class="material-icons-round">sick</span>
+                                <span>嘔吐</span>
+                            </div>
+                            <div class="symptom-badge" id="badgeAppetite">
+                                <span class="material-icons-round">no_meals</span>
+                                <span>食慾喪失</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 紅旗警訊 -->
+                    <div class="monitor-card card-danger">
+                        <div class="monitor-label text-danger">
+                            <span class="material-icons-round pulse">warning</span>
+                            紅旗警訊 (Red Flags)
+                        </div>
+                        <ul class="red-flags-list" id="redFlagsList">
+                            <li class="empty-placeholder">目前無偵測到紅旗警訊</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 中欄：臨床問診聊天室 -->
+            <section class="panel panel-center">
+                <div class="panel-header">
+                    <span class="material-icons-round">forum</span>
+                    <h2>臨床問診室</h2>
+                    <span class="patient-name-tag">患者：李小明 (24歲)</span>
+                </div>
+                
+                <!-- 對話對話區 -->
+                <div class="chat-container" id="chatContainer">
+                    <div class="chat-welcome" id="chatWelcome">
+                        <span class="material-icons-round welcome-icon">medical_services</span>
+                        <h3>歡迎使用臨床問診系統</h3>
+                        <p>請點擊上方<strong>「開始問診」</strong>按鈕以啟動會話。您將扮演急診醫師，與急性闌尾炎患者「小明」進行臨床病史採集。</p>
+                    </div>
+                </div>
+
+                <!-- 輸入區 -->
+                <div class="input-area">
+                    <input type="text" id="userInput" placeholder="請輸入您想詢問患者的問題或觸診指令..." disabled autocomplete="off">
+                    <button class="btn-send" id="btnSend" disabled>
+                        <span class="material-icons-round">send</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右欄：AI 導師即時建議與已確定病狀 -->
+            <section class="panel panel-right">
+                <div class="panel-header">
+                    <span class="material-icons-round">tips_and_updates</span>
+                    <h2>AI 導師即時建議</h2>
+                    <div class="toggle-container">
+                        <label class="switch">
+                            <input type="checkbox" id="toggleConfirmedSymptoms" checked>
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="toggle-label">已確定病狀</span>
+                    </div>
+                </div>
+                <div class="panel-content flex-col" id="rightPanelContent">
+                    <div class="suggestions-wrapper">
+                        <div class="suggestions-list" id="suggestionsContainer">
+                            <div class="suggestion-placeholder">
+                                <span class="material-icons-round">lock</span>
+                                <p>問診開始且患者回答後，AI 導師將在此即時更新下一步問診重點指引。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="confirmed-section" id="confirmedSymptomsSection">
+                        <div class="section-divider"></div>
+                        <div class="section-title">
+                            <span class="material-icons-round text-success">task_alt</span>
+                            <h3>已確定病狀</h3>
+                        </div>
+                        <div class="confirmed-list" id="confirmedSymptomsContainer">
+                            <div class="empty-placeholder">尚無已確定的病狀</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 彈窗1：提交診斷書 Modal -->
+    <div class="modal-overlay hidden" id="diagnoseModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="material-icons-round text-gradient-medical">assignment</span>
+                <h2>提交臨床診斷書</h2>
+                <button class="modal-close" id="btnCloseDiagnoseModal">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="doctorDiagnose">初步診斷 <span class="required">*</span></label>
+                    <input type="text" id="doctorDiagnose" placeholder="例如：急性闌尾炎" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="doctorPlan">處置計畫 (處置、檢查、會診) <span class="required">*</span></label>
+                    <textarea id="doctorPlan" rows="4" placeholder="例如：安排抽血檢驗白血球 (WBC)、照腹部超音波確診，並照會外科準備切除手術。" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnCancelDiagnose">取消</button>
+                <button class="btn btn-primary" id="btnSubmitDiagnose">
+                    <span class="material-icons-round">analytics</span>提交並生成評核報告
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗2：Loading 心電圖動畫 Modal -->
+    <div class="modal-overlay hidden" id="loadingModal">
+        <div class="loading-container">
+            <!-- 心電圖/波形 SVG 動畫 -->
+            <svg class="ekg-svg" viewBox="0 0 150 50">
+                <path class="ekg-path" d="M0,25 L50,25 L53,20 L56,30 L60,10 L64,40 L68,25 L72,25 L150,25"></path>
+            </svg>
+            <h3>正在傳送對話紀錄與診斷書...</h3>
+            <p>AI 臨床導師正在根據指南進行評核，請稍候...</p>
+        </div>
+    </div>
+
+    <!-- 彈窗3：問診評核報告 Modal -->
+    <div class="modal-overlay hidden" id="reportModal">
+        <div class="modal-card report-card">
+            <div class="modal-header">
+                <span class="material-icons-round text-gradient-medical">workspace_premium</span>
+                <h2>臨床問診評核報告</h2>
+            </div>
+            <div class="modal-body" id="reportContent">
+                <!-- 報告內容將由 JS 動態生成 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btnRestartSession">
+                    <span class="material-icons-round">refresh</span>開始新問診
+                </button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js" charset="utf-8"></script>
+</body>
+</html>

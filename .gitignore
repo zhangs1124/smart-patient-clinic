@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# 環境變數（含敏感金鑰，禁止上傳）
+.env
+.env.*
+
+# 日誌與自動產生的記錄
+suggestion_logs/
+symptom_log.jsonl
+symptom_test_output.txt
+symptom_input.txt
+
+# 測試結果
+test-results/
+playwright-report/
+
+# Node.js
+tests_e2e/node_modules/
+
+# macOS / Windows
+.DS_Store
+Thumbs.db

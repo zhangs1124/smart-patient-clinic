@@ -1,0 +1,13 @@
+{
+  "name": "dify-playwright-tests",
+  "version": "1.0.0",
+  "description": "Smart Patient Clinical System End-to-End Tests",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "typescript": "^5.0.0"
+  }
+}
